@@ -47,9 +47,57 @@ $ mongo
   * [homebrew MongoDB](https://github.com/mongodb/homebrew-brew)
 
 
+### MongoDB shell command
+check which database you are currently using:(default as `test` database)
+```
+> db
+test
+```
 
+switch database:
+```
+> use learning_mongo
+switched to db learning_mongo
+```
+show database:
+```
+> show dbs
+admin   0.000GB
+config  0.000GB
+local   0.000GB
+```
+Only when the first document is added to the database currently using (`learning_mongo` in this case), can we see the `learning_mongo` database listed under `show dbs` command)
 
+So go ahead and create a document in the current database using:
+```
+> db.cars.insert({"make":"Subaru"})
+WriteResult({ "nInserted" : 1 })
+```
 
+The will display the `learning_mongo`db:
+```
+> show dbs
+admin           0.000GB
+config          0.000GB
+learning_mongo  0.000GB
+local           0.000GB
+```
 
+then can show collections listed under the database:
+```
+> show collections
+cars
+```
 
+* MongoDB 层级: database >> collections
+
+MongoDB 底层是用javascript写的，可以在shell里type in javascript去interact with the shell, e.g, add 1000 numbers to database:
+```
+> for (i=0;i<1000;i++) {
+... db.numbers.insert(
+... {"number":i}
+... )
+... }
+WriteResult({ "nInserted" : 1 })
+```
 
