@@ -42,7 +42,9 @@ $ mongo
 
 * official documentation - [Install MongoDB Community Edition on macOS](https://docs.mongodb.com/manual/tutorial/install-mongodb-on-os-x/#troubleshooting-checksumerror)
 
-* Can also try MongoDB Atlas for cloud database - [link](https://docs.mongodb.com/cloud/)
+* More references:
+  * Can also try MongoDB Atlas for cloud database - [link](https://docs.mongodb.com/cloud/)
+  * [homebrew MongoDB](https://github.com/mongodb/homebrew-brew)
 
 
 
