@@ -8,10 +8,16 @@ install homebrew:
 brew install mongodb-community
 ```
 
-start mongoDB community server:
+To run MongoDB (i.e. the mongod process) as a macOS service, issue the following:
 ```
 $ brew services start mongodb-community
 ```
+
+Similarly, if you want to stop MongoDB community server:
+```
+$ brew services start mongodb-community
+```
+__my understanding__: `brew services start ...` 的作用相当于`mongod` (start mongo daemon)，用来start server vs. `mongo`用来进入mongo shell
 
 ### issue: Connect MongoDB on Mac OS X Catalina
 If you have Mac and updated to Catalina than the root folder is no longer writable. Need to change the directory somewhere else. See [stack overflow post](https://stackoverflow.com/questions/58034955/read-only-file-system-when-attempting-mkdir-data-db-on-mac)
@@ -33,6 +39,12 @@ Then you can enter the following command to get into mongo shell:
 $ mongo
 ```
 *can see stack overflow post - [link](https://stackoverflow.com/questions/20383440/connect-failed-mongo-db-on-mac-osx)
+
+* official documentation - [Install MongoDB Community Edition on macOS](https://docs.mongodb.com/manual/tutorial/install-mongodb-on-os-x/#troubleshooting-checksumerror)
+
+* Can also try MongoDB Atlas for cloud database - [link](https://docs.mongodb.com/cloud/)
+
+
 
 
 
