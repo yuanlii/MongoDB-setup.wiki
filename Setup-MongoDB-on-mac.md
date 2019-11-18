@@ -100,4 +100,126 @@ MongoDB 底层是用javascript写的，可以在shell里type in javascript去int
 ... }
 WriteResult({ "nInserted" : 1 })
 ```
+After add numbers to database, check the collections and size of numbers:
+```
+> show collections
+cars
+numbers
+> db.numbers.count()
+1000
+```
+* 每次用`db.[collection_name].insert()`，若collection原本不存在，则会create 一个new collection, 然后insert document
+
+Use db.[collection].find({'field':XX}) to search for data:
+```
+> db.numbers.find({'number':1})
+{ "_id" : ObjectId("5dd31a28266dcaa690d7ab68"), "number" : 1 }
+```
+more commands:
+```
+> db.numbers.find({'number':1}).explain("executionStats")
+```
+
+If you need to search a single piece of data from a very large dataset, you may create an index, and try to find it directly instead of scanning through the entire dataset:
+```
+> db.numbers.createIndex({number:1})
+```
+Then you can do command again to check the query plan:
+```
+> db.numbers.find({'number':1}).explain("executionStats")
+```
+*This could be extremely helpful especially when the dataset is very large.
+
+### Load data to MongoDB
+First cd directory to where your data is stored. Then execute the following command:
+```
+$ mongoimport --db learning_mongo --collection tours --jsonArray --file tours.json
+2019-11-18T15:02:41.169-0800    connected to: mongodb://localhost/
+2019-11-18T15:02:41.208-0800    29 document(s) imported successfully. 0 document(s) failed to import.
+```
+Go inside mongoDB shell again to check the loaded data:
+```
+> use database;
+```
+```
+> show collections;
+```
+Again check the size of the loaded documents:
+```
+> db.[collection_name].count()
+```
+Can also find the information you are looking for by using `db.find()`:
+```
+> db.tours.find({"tourTags":"hiking"})
+```
+
+### Mongo Shell Operations
+
+Use `db.[collection].insert({...})` to insert data into collection, e.g.,
+```
+> db.tours.insert(
+... {"tourName":"The wine of Santa Cruz",
+... "tourLength": 3,
+... "tourTags":["wine","Santa Cruz"]})
+WriteResult({ "nInserted" : 1 })
+```
+1. MongoDB supports modification of the entire documents, or just a subset of documents. If want to add a field for just a subset of documents using:
+```
+db.[collection].update({..},{$set:{..}})
+```
+e.g., (create a brand new field)
+```
+> db.tours.update({"tourName":"The wine of Santa Cruz"}, {$set:{"tourRegion":"Central Coast"}})
+WriteResult({ "nMatched" : 1, "nUpserted" : 0, "nModified" : 1 })
+> db.tours.find({"tourName":"The wine of Santa Cruz"})
+{ "_id" : ObjectId("5dd325de266dcaa690d7af4f"), "tourName" : "The wine of Santa Cruz", "tourLength" : 3, "tourTags" : [ "wine", "Santa Cruz" ], "tourRegion" : "Central Coast" }
+```
+*no-SQL database like Mongo,每个data records可以有不同的fields => very flexible
+
+2. If want to update to add more contents to existing fields, use
+```
+db.[collection].update({...})
+```
+e.g.,
+```
+> db.tours.update({"tourName":"The wine of Santa Cruz"},
+... {
+... $addToSet:{"tourTags":"broadwalk"}})
+WriteResult({ "nMatched" : 1, "nUpserted" : 0, "nModified" : 1 })
+```
+check the modified results:
+```
+> db.tours.find({"tourName":"The wine of Santa Cruz"})
+{ "_id" : ObjectId("5dd325de266dcaa690d7af4f"), "tourName" : "The wine of Santa Cruz", "tourLength" : 3, "tourTags" : [ "wine", "Santa Cruz", "broadwalk" ], "tourRegion" : "Central Coast" }
+```
+
+Delete records from database using
+```
+db.[collection].remove({...})
+```
+e.g.,
+```
+> db.tours.remove({"tourName":"The wine of Santa Cruz"})
+WriteResult({ "nRemoved" : 1 })
+```
+If want to get rid of the collection entirely, using db.[collection].drop(
+```
+> db.tours.drop()
+true
+```
+
+More to read:
+- MongoDB provides official documentation about the MongoDB shell operations: can check this [link](https://docs.mongodb.com/manual/reference/mongo-shell/)
+
+
+
+
+
+
+
+
+
+
+
+
 
