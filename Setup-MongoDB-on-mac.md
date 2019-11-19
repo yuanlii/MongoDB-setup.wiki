@@ -211,6 +211,145 @@ true
 More to read:
 - MongoDB provides official documentation about the MongoDB shell operations: can check this [link](https://docs.mongodb.com/manual/reference/mongo-shell/)
 
+### Simple indexing
+Again, load json data into a collection in database.
+Then examine the collection by doing a bit of finding:
+```
+> db.tours.find({"tourPackage":"Taste of California"}).explain("executionStats")
+```
+The command above will need to examine the entire documents in the collection, which can be less efficient if our collection is of very large scale. One alternative way is to create an index based on the collection, e.g,
+
+```
+> db.tours.createIndex({tourPackage:1})
+{
+        "createdCollectionAutomatically" : false,
+        "numIndexesBefore" : 1,
+        "numIndexesAfter" : 2,
+        "ok" : 1
+}
+```
+
+Check the statistics:
+```
+> db.tours.find({"tourPackage":"Taste of California"}).explain("executionStats")
+{
+        "queryPlanner" : {
+                "plannerVersion" : 1,
+                "namespace" : "learning_mongo.tours",
+                "indexFilterSet" : false,
+                "parsedQuery" : {
+                        "tourPackage" : {
+                                "$eq" : "Taste of California"
+                        }
+                },
+                "winningPlan" : {
+                        "stage" : "FETCH",
+                        "inputStage" : {
+                                "stage" : "IXSCAN",
+                                "keyPattern" : {
+                                        "tourPackage" : 1
+                                },
+                                "indexName" : "tourPackage_1",
+                                "isMultiKey" : false,
+                                "multiKeyPaths" : {
+                                        "tourPackage" : [ ]
+                                },
+                                "isUnique" : false,
+                                "isSparse" : false,
+                                "isPartial" : false,
+                                "indexVersion" : 2,
+                                "direction" : "forward",
+                                "indexBounds" : {
+                                        "tourPackage" : [
+                                                "[\"Taste of California\", \"Taste of California\"]"
+                                        ]
+                                }
+                        }
+                },
+                "rejectedPlans" : [ ]
+        },
+        "executionStats" : {
+                "executionSuccess" : true,
+                "nReturned" : 4,
+                "executionTimeMillis" : 2,
+                "totalKeysExamined" : 4,
+                "totalDocsExamined" : 4,
+                "executionStages" : {
+                        "stage" : "FETCH",
+                        "nReturned" : 4,
+                        "executionTimeMillisEstimate" : 0,
+                        "works" : 5,
+                        "advanced" : 4,
+                        "needTime" : 0,
+                        "needYield" : 0,
+                        "saveState" : 0,
+                        "restoreState" : 0,
+                        "isEOF" : 1,
+                        "docsExamined" : 4,
+                        "alreadyHasObj" : 0,
+                        "inputStage" : {
+                                "stage" : "IXSCAN",
+                                "nReturned" : 4,
+                                "executionTimeMillisEstimate" : 0,
+                                "works" : 5,
+                                "advanced" : 4,
+                                "needTime" : 0,
+                                "needYield" : 0,
+                                "saveState" : 0,
+                                "restoreState" : 0,
+                                "isEOF" : 1,
+                                "keyPattern" : {
+                                        "tourPackage" : 1
+                                },
+                                "indexName" : "tourPackage_1",
+                                "isMultiKey" : false,
+                                "multiKeyPaths" : {
+                                        "tourPackage" : [ ]
+                                },
+                                "isUnique" : false,
+                                "isSparse" : false,
+                                "isPartial" : false,
+                                "indexVersion" : 2,
+                                "direction" : "forward",
+                                "indexBounds" : {
+                                        "tourPackage" : [
+                                                "[\"Taste of California\", \"Taste of California\"]"
+                                        ]
+                                },
+                                "keysExamined" : 4,
+                                "seeks" : 1,
+                                "dupsTested" : 0,
+                                "dupsDropped" : 0
+                        }
+                }
+        },
+        "serverInfo" : {
+                "host" : "Yuans-MacBook-Pro.local",
+                "port" : 27017,
+                "version" : "4.2.1",
+                "gitVersion" : "edf6d45851c0b9ee15548f0f847df141764a317e"
+        },
+        "ok" : 1
+}
+```
+You can see `"docsExamined" : 4` as compared to previously need to examine all documents in the collection, make it much efficient.
+
+Use filter: only find tourPrice larger than 500 and tourLength larger than 3:
+```
+> db.tours.find({"tourPrice":{$lte:500},
+... "tourLength":{$lte:3}})
+```
+小结：(...).explain("executionStats") 可以print出每步的execution statistics,特别留意`totalDocsExamined`,可以告诉你这个query的效率如何
+
+Again, try to createIndex, instead of examining all documents:
+```
+> db.tours.createIndex({tourPrice:1, tourLength:1})
+```
+=> by using this command, only need to examine a small amount of documents
+Q: 不太理解createIndex在做什么? --> 可以快速查找所需data
+Most cases support single key and compound indices
+
+
 
 
 
