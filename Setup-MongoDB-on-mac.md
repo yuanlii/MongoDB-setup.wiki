@@ -349,6 +349,57 @@ Again, try to createIndex, instead of examining all documents:
 Q: 不太理解createIndex在做什么? --> 可以快速查找所需data
 Most cases support single key and compound indices
 
+### Add APIs for write requests in Hapi
+Update one record: 
+Example:
+`index.js`:
+```js
+...
+// Update a single tour
+    {
+        method: 'PUT',
+        path: '/api/tours/{name}',
+        handler: function(request, reply) {
+            if (request.query.replace == "true") {
+                request.payload.tourName = request.params.name;
+                collection.replaceOne({"tourName":request.params.name}, request.payload, function(error, results) {
+                    collection.findOne({"tourName":request.params.name}, function(error, results){
+                        reply(results);
+                    })
+                })
+            } else {
+            // request.payload variables
+            collection.updateOne({tourName:request.params.name},
+                {$set:request.payload}, function(error,results) {
+                    collection.findOne({"tourName":request.params.name}, function(error,results) {
+                        reply(results);
+                    })
+                })
+            }   
+        }
+    },
+...
+```
+
+command line:
+```
+http PUT "http://localhost:8080/api/tours/Haha tour" tourBlurb="Chill out." replace==true
+HTTP/1.1 200 OK
+Connection: keep-alive
+Date: Sun, 24 Nov 2019 23:41:49 GMT
+Transfer-Encoding: chunked
+cache-control: no-cache
+content-encoding: gzip
+content-type: application/json; charset=utf-8
+vary: accept-encoding
+
+{
+    "_id": "5ddb106110c971d981840072",
+    "tourBlurb": "Chill out.",
+    "tourName": "Haha tour"
+}
+```
+- `replace==true` means send as a param with the query --> 实现的结果是，除了tourName和tourBlurb, 其他都被replace了。
 
 
 
