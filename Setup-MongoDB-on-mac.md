@@ -526,16 +526,16 @@ Offset 20 records, and get the first record: using `.skip(k)`
 ```
 > db.tours.find({},{tourName:1, tourPrice:1, tourLength:1}).pretty().sort({tourPrice:-1}).limit(1).skip(20)
 ```
-
 find results matching a specified term:
 ```
 > db.tours.find({"tourTags":"boating"})
 ```
 
-can results greater than or equal to XX and smaller than or equal to XX:
+can results less than or equal to XX and greater than or equal to XX: `$lte:XX, $gte:XX`
 ```
 > db.tours.find({tourPrice:{$lte:1000,$gte:800}}).pretty()
 ```
+
 
 
 
