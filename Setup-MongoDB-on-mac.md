@@ -350,7 +350,7 @@ Q: 不太理解createIndex在做什么? --> 可以快速查找所需data
 Most cases support single key and compound indices
 
 ### Add APIs for write requests in Hapi
-Update one record: 
+#### Update one record: 
 Example:
 `index.js`:
 ```js
@@ -401,7 +401,55 @@ vary: accept-encoding
 ```
 - `replace==true` means send as a param with the query --> 实现的结果是，除了tourName和tourBlurb, 其他都被replace了。
 
+#### Delete one record
+Need to connect to server by setting up the following in `index.js`:
+```js
+var MongoClient = require('mongodb').MongoClient,
+    Hapi = require('hapi');
 
+var url = 'mongodb://localhost:27017/learning_mongo'
+
+var server = new Hapi.Server();
+server.connection({
+    port:8080
+})
+...
+```
+then can run `$ node index.js` in terminal window --> Connect MongoDB to 
+
+index.js:
+```js
+// Delete a single tour
+    {
+        method: 'DELETE',
+        path: '/api/tours/{name}',
+        handler: function(request, reply) {
+            collection.deleteOne({tourName:request.params.name},function(error, results) {
+                    reply().code(204);
+                }            
+            )
+        }
+    },
+```
+
+command line:
+```
+ $ http DELETE "http://localhost:8080/api/tours/Haha tour"
+HTTP/1.1 204 No Content
+Connection: keep-alive
+Date: Mon, 25 Nov 2019 00:06:20 GMT
+cache-control: no-cache
+
+
+
+ ~/Documents/repos/MongoDB-setup   master ?                                                               ✔  venv
+ $ http "http://localhost:8080/api/tours/Haha tour"       
+HTTP/1.1 200 OK
+Connection: keep-alive
+Date: Mon, 25 Nov 2019 00:06:29 GMT
+cache-control: no-cache
+content-length: 0
+```
 
 
 
