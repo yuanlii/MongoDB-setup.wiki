@@ -644,6 +644,8 @@ then check `prices` collection:
 { "_id" : "Nature Watch", "average" : 866.6666666666666, "count" : 3 }
 ```
 
+more reference:
+- [Mongo中文社区](http://www.mongoing.com/archives/2797)
 
 
 
