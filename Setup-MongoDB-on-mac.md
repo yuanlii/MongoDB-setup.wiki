@@ -622,6 +622,30 @@ group by and get sum for each group:
 { "_id" : "From Desert to Sea", "count" : 2 }
 ```
 
+get `average` and `count`info at the same time:
+```
+> db.tours.aggregate([{$group: {_id: '$tourPackage', average:{$avg:'$tourPrice'}, count: {$sum:1}}}])
+```
+save the output result to a collection named as 'prices':
+```
+> db.tours.aggregate([{$group: {_id: '$tourPackage', average:{$avg:'$tourPrice'}, count: {$sum:1}}},{$out:'prices'}])
+```
+then check `prices` collection:
+```
+> db.prices.find()
+{ "_id" : "Cycle California", "average" : 3233.3333333333335, "count" : 3 }
+{ "_id" : "Kids California", "average" : 716.6666666666666, "count" : 3 }
+{ "_id" : "Snowboard Cali", "average" : 900, "count" : 3 }
+{ "_id" : "From Desert to Sea", "average" : 275, "count" : 2 }
+{ "_id" : "California Calm", "average" : 558.3333333333334, "count" : 3 }
+{ "_id" : "Taste of California", "average" : 418.75, "count" : 4 }
+{ "_id" : "Backpack Cal", "average" : 480, "count" : 5 }
+{ "_id" : "California Hot springs", "average" : 916.6666666666666, "count" : 3 }
+{ "_id" : "Nature Watch", "average" : 866.6666666666666, "count" : 3 }
+```
+
+
+
 
 
 
