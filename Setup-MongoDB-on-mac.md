@@ -536,6 +536,94 @@ can results less than or equal to XX and greater than or equal to XX: `$lte:XX, 
 > db.tours.find({tourPrice:{$lte:1000,$gte:800}}).pretty()
 ```
 
+## Text indices
+First need to create index associated with the text fields:
+```
+> db.tours.createIndex({tourDescription:"text",tourBlurb:"text"})
+```
+Then need to search for records associated with "wine":
+```
+> db.tours.find({$text:{$search:"wine"}})
+```
+
+include a `textScore` field in terms of relevance:
+```
+> db.tours.find({$text:{$search:"wine"}},{score:{$meta:"textScore"}}).pretty()
+```
+sort by `textScore`:
+```
+> db.tours.find({$text:{$search:"wine"}},{score:{$meta:"textScore"}}).pretty().sort({score:{$meta: "textScore"}})
+```
+
+include more columns in the results:
+```
+> db.tours.find({$text:{$search:"wine"}},{score:{$meta:"textScore"},tourName:1}).pretty().sort({score:{$meta: "textScor
+e"}})
+{ "_id" : "A Week of Wine", "score" : 1.5392156862745099 }
+{ "_id" : "Paso Robles Artesian Spring", "score" : 0.5151515151515151 }
+{ "_id" : "Ski Lake Tahoe", "score" : 0.5051546391752577 }
+```
+
+Search for text fields by key word:
+```
+> db.tours.find({tourDescription:{$regex:/backpack/}}).pretty()
+{ "_id" : "Haha tour" }
+```
+
+add `i` in `$regex` to ignore the case (so that upper case can be included in search results):
+```
+> db.tours.find({tourDescription:{$regex:/backpack/i}},{tourName:1}).pretty()
+{ "_id" : "Haha tour" }
+{ "_id" : "The Mt. Whitney Climbers Tour" }
+```
+
+## Model your schema
+import json data to mongo:
+```
+ $ mongoimport --collection people --db learning_mongo --jsonArray people.json
+```
+and also load the movie data as `movies` collection:
+```
+$ mongoimport --collection movies --db learning_mongo --jsonArray movies.json
+```
+do a bit of search inside database:
+```
+> db.people.findOne({_id:"Brad Pitt"})
+```
+
+### What if want to mimic a SQL join function in Mongo?
+- need to write some js codes to manually do that, e.g., include cast in movie
+```
+> var moviename="The Avengers"
+> var movieobj=db.movies.findOne({_id:moviename})
+> movieobj.cast = []
+> var personArray = db.people.find({movies:moviename})
+> personArray.forEach(function(person) { movieobj.cast.push(person) })  # iterate each person object and append to cast list
+> movieobj
+```
+
+## Aggregation
+get the count:
+```
+> db.tours.count({tourPackage:"Cycle California"})
+``` 
+
+group by and get sum for each group:
+```
+> db.tours.aggregate([{$group: {_id: '$tourPackage', count:{$sum:1}}}])
+{ "_id" : "Taste of California", "count" : 4 }
+{ "_id" : "Nature Watch", "count" : 3 }
+{ "_id" : "Kids California", "count" : 3 }
+{ "_id" : "Backpack Cal", "count" : 5 }
+{ "_id" : "California Hot springs", "count" : 3 }
+{ "_id" : "Cycle California", "count" : 3 }
+{ "_id" : "Snowboard Cali", "count" : 3 }
+{ "_id" : "California Calm", "count" : 3 }
+{ "_id" : "From Desert to Sea", "count" : 2 }
+```
+
+
+
 
 
 
