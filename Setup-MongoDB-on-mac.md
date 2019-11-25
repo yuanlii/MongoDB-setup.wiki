@@ -493,6 +493,53 @@ terminal output looks like below:
 ```
 2019-11-24T16:50:32.076-0800    29 document(s) imported successfully. 0 document(s) failed to import.
 ```
+*recap: if want to get rid of the collection entirely, would use
+```
+db.[collection_name].drop()
+```
+then can import data freely~
+
+### Tuning Mongo queries
+query `tours` collection with specified `tourName`
+```
+> db.tours.find({},{tourName:1})
+```
+Listing more columns of the collections:
+```
+> db.tours.find({},{tourName:1, tourPrice:, tourLength:1, _id:0})
+```
+Use `.pretty()` to prettify the format:
+```
+> db.tours.find({},{tourName:1, tourPrice:1, tourLength:1}).pretty()
+```
+Can sort by `tourPrice` in descending order: `.sort({field_name:-1})`
+```
+> db.tours.find({},{tourName:1, tourPrice:1, tourLength:1}).pretty().sort({tourPrice:-1})
+```
+- positive 1 means to sort ASC
+
+To get only the first record in results: `.limit(1)`
+```
+> db.tours.find({},{tourName:1, tourPrice:1, tourLength:1}).pretty().sort({tourPrice:-1}).limit(1)
+```
+Offset 20 records, and get the first record: using `.skip(k)`
+```
+> db.tours.find({},{tourName:1, tourPrice:1, tourLength:1}).pretty().sort({tourPrice:-1}).limit(1).skip(20)
+```
+
+find results matching a specified term:
+```
+> db.tours.find({"tourTags":"boating"})
+```
+
+can results greater than or equal to XX and smaller than or equal to XX:
+```
+> db.tours.find({tourPrice:{$lte:1000,$gte:800}}).pretty()
+```
+
+
+
+
 
 
 
