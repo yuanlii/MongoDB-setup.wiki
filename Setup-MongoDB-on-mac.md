@@ -451,6 +451,51 @@ cache-control: no-cache
 content-length: 0
 ```
 
+### Unique Indexes
+start mongo server:
+```
+$ mongo
+```
+use specified db:
+```
+> use learning_mongo
+```
+remove current collections:
+```
+> db.tours.remove({})
+```
+and create unique index:
+```
+> db.tours.createIndex({"tourName":1},{unique:true})
+```
+the output from the terminal looks like:
+```
+{
+        "createdCollectionAutomatically" : false,
+        "numIndexesBefore" : 3,
+        "numIndexesAfter" : 4,
+        "ok" : 1
+}
+```
+
+import data from json file:
+```
+$ mongoimport --collection tours --db learning_mongo --file tours.json --jsonArray
+```
+if following the steps above, will raise an error saying duplicate key:
+```
+2019-11-24T16:48:18.074-0800    connected to: mongodb://localhost/
+2019-11-24T16:48:18.082-0800    continuing through error: E11000 duplicate key error collection: learning_mongo.tours index: tourName_1 dup key: { tourName: "Big Sur Retreat" }
+2019-11-24T16:48:18.082-0800    28 document(s) imported successfully. 1 document(s) failed to import.
+```
+So, need to modify the json file to avoid duplicate keys, remove the imported collection again, and load the json data again.
+terminal output looks like below:
+```
+2019-11-24T16:50:32.076-0800    29 document(s) imported successfully. 0 document(s) failed to import.
+```
+
+
+
 
 
 
